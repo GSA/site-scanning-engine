@@ -11,6 +11,8 @@ jest.mock('pino', () => {
     trace: jest.fn(),
     child: jest.fn().mockImplementation(() => pinoMock),
     level: 'info',
+    // pino-http 11 reads logger.levels.values when building its middleware.
+    levels: jest.requireActual('pino').levels,
     flush: jest.fn(),
     silent: jest.fn(),
   } as unknown as jest.Mocked<Logger>;
@@ -18,6 +20,12 @@ jest.mock('pino', () => {
   const mockPino = jest.fn(() => pinoMock);
   // @ts-ignore
   mockPino.default = mockPino; // Ensure that the default export is the mock
+  // pino-http 11 destructures the named `pino` export and `symbols` from
+  // require('pino') at load time, so the mock must expose both.
+  // @ts-ignore
+  mockPino.pino = mockPino;
+  // @ts-ignore
+  mockPino.symbols = jest.requireActual('pino').symbols;
   return mockPino;
 });
 
