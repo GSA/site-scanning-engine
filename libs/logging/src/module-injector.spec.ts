@@ -58,9 +58,12 @@ describe('injectLoggerModule with the real logging libraries', () => {
   it('logs each HTTP request with request, response and root metadata', async () => {
     await fetch(`${await app.getUrl()}/ping`);
 
-    const requestLine = lines.find((line) => line.req?.url === '/ping');
+    const requestLines = lines.filter((line) => line.req?.url === '/ping');
+    expect(requestLines).toHaveLength(1);
+    const [requestLine] = requestLines;
     expect(requestLine).toMatchObject({
       applicationName: 'test-app',
+      executionId: expect.stringMatching(/.+/),
       project: 'site-scanning',
       levelName: 'info',
       req: { method: 'GET', url: '/ping' },
@@ -80,7 +83,9 @@ describe('injectLoggerModule with the real logging libraries', () => {
 
       new Logger('SmokeContext')[method](message);
 
-      expect(lines.find((line) => line.msg === message)).toMatchObject({
+      const matchingLines = lines.filter((line) => line.msg === message);
+      expect(matchingLines).toHaveLength(1);
+      expect(matchingLines[0]).toMatchObject({
         level,
         levelName,
         sseContext: 'SmokeContext',

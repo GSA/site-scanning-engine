@@ -1,5 +1,5 @@
 {
-  "collection": "@nestjs/schematics",
+  "collection": "./node_modules/@nestjs/cli/node_modules/@nestjs/schematics/dist/collection.json",
   "sourceRoot": "apps/api/src",
   "monorepo": true,
   "root": "apps/api",
