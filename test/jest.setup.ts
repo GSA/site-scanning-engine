@@ -18,9 +18,10 @@ jest.mock('pino', () => {
   } as unknown as jest.Mocked<Logger>;
 
   const mockPino = jest.fn(() => pinoMock);
-  // pino-http 11 reads `symbols` from require('pino') at load time.
+  // pino-http 11 reads `pino` and `symbols` from require('pino') at load time.
   return Object.assign(mockPino, {
     default: mockPino,
+    pino: mockPino,
     symbols: actualPino.symbols,
   });
 });
