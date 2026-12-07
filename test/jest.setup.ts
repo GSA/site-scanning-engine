@@ -18,7 +18,9 @@ jest.mock('pino', () => {
   } as unknown as jest.Mocked<Logger>;
 
   const mockPino = jest.fn(() => pinoMock);
-  // pino-http 11 reads `pino` and `symbols` from require('pino') at load time.
+  // pino-http 11 reads `pino` and `symbols` from require('pino') at load time,
+  // and calls `pino()` when no logger is passed, as core-scanner's e2e
+  // LoggerModule.forRoot() does; pino-http-config.spec.ts covers that path.
   return Object.assign(mockPino, {
     default: mockPino,
     pino: mockPino,
