@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { Logger } from 'pino';
 
 jest.mock('pino', () => {
+  const actualPino = jest.requireActual('pino');
   const pinoMock: jest.Mocked<Logger> = {
     info: jest.fn(),
     error: jest.fn(),
@@ -12,21 +12,17 @@ jest.mock('pino', () => {
     child: jest.fn().mockImplementation(() => pinoMock),
     level: 'info',
     // pino-http 11 reads logger.levels.values when building its middleware.
-    levels: jest.requireActual('pino').levels,
+    levels: actualPino.levels,
     flush: jest.fn(),
     silent: jest.fn(),
   } as unknown as jest.Mocked<Logger>;
 
   const mockPino = jest.fn(() => pinoMock);
-  // @ts-ignore
-  mockPino.default = mockPino; // Ensure that the default export is the mock
-  // pino-http 11 destructures the named `pino` export and `symbols` from
-  // require('pino') at load time, so the mock must expose both.
-  // @ts-ignore
-  mockPino.pino = mockPino;
-  // @ts-ignore
-  mockPino.symbols = jest.requireActual('pino').symbols;
-  return mockPino;
+  // pino-http 11 reads `symbols` from require('pino') at load time.
+  return Object.assign(mockPino, {
+    default: mockPino,
+    symbols: actualPino.symbols,
+  });
 });
 
 jest.mock('dns', () => {

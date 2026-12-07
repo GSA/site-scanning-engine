@@ -11,7 +11,7 @@
 # See: https://docs.docker.com/develop/develop-images/multistage-build/
 #
 # the development stage handles building the application and is designed for local development.
-FROM node:24.13.0-bookworm-slim AS development
+FROM node:24.22.1-bookworm-slim AS development
 
 WORKDIR /usr/src/app
 
@@ -66,7 +66,7 @@ RUN npm run build:all
 USER pptruser
 
 # the production stage handles running the application
-FROM node:24.13.0-bookworm-slim AS production
+FROM node:24.22.1-bookworm-slim AS production
 
 WORKDIR /usr/src/app
 

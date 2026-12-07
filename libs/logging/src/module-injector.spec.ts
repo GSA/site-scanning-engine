@@ -2,7 +2,6 @@ import { Controller, Get, INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { Writable } from 'stream';
-import { getRootLogger } from './root-logger';
 import { injectLoggerModule } from './module-injector';
 
 // The global mock in test/jest.setup.ts hides the real pino, pino-http and
@@ -46,8 +45,6 @@ describe('injectLoggerModule with the real logging libraries', () => {
 
   afterAll(async () => {
     await app.close();
-    Logger.overrideLogger(false);
-    getRootLogger({}, true);
     if (originalForceJson === undefined) {
       delete process.env.FORCE_JSON_LOG_OUTPUT;
     } else {
@@ -56,7 +53,8 @@ describe('injectLoggerModule with the real logging libraries', () => {
   });
 
   it('logs each HTTP request with request, response and root metadata', async () => {
-    await fetch(`${await app.getUrl()}/ping`);
+    // Read the body so the response has finished before the lines are checked.
+    await (await fetch(`${await app.getUrl()}/ping`)).text();
 
     const requestLines = lines.filter((line) => line.req?.url === '/ping');
     expect(requestLines).toHaveLength(1);
@@ -65,6 +63,7 @@ describe('injectLoggerModule with the real logging libraries', () => {
       applicationName: 'test-app',
       executionId: expect.stringMatching(/.+/),
       project: 'site-scanning',
+      level: 30,
       levelName: 'info',
       req: { method: 'GET', url: '/ping' },
       res: { statusCode: 200 },

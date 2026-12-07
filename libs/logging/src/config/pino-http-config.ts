@@ -9,7 +9,7 @@ import { DEFAULT_APPLICATION_NAME } from '../constants';
  *
  * @see https://github.com/pinojs/pino-http?tab=readme-ov-file#pinohttpopts-stream
  * @param rootMeta - Metadata to be applied to all log events.
- * @param destination - Where the root logger writes; only used when it is first created.
+ * @param destination - Passed to {@link getRootLogger}; see its caveats.
  * @returns {Options} A pino-http configuration object.
  */
 export function getPinoHttpConfig(

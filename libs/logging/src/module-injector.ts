@@ -7,7 +7,7 @@ import { RootLoggerMeta } from './types';
  * Injects the LoggerModule.
  *
  * @param rootMeta - Metadata to be applied to all log events.
- * @param destination - Where to write log lines; defaults to stdout. Used by tests.
+ * @param destination - Passed to {@link getRootLogger}; see its caveats. Used by tests.
  * @returns void
  */
 export function injectLoggerModule(
@@ -15,9 +15,7 @@ export function injectLoggerModule(
   destination?: DestinationStream,
 ) {
   return LoggerModule.forRoot({
-    pinoHttp: {
-      ...getPinoHttpConfig(rootMeta, destination),
-    },
+    pinoHttp: getPinoHttpConfig(rootMeta, destination),
     renameContext: 'sseContext',
   });
 }

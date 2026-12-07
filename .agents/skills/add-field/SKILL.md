@@ -196,7 +196,7 @@ it('should return an array for my_field_list', () => {
 `libs/snapshot/src/serializers/json-serializer.spec.ts:14` has a hardcoded expected JSON string. Run the test to get the updated output, then copy it:
 
 ```bash
-npx jest --testNamePattern="serializes an array" \
+npm run test:unit -- --testNamePattern="serializes an array" \
   libs/snapshot/src/serializers/json-serializer.spec.ts
 ```
 
