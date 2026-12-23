@@ -25,7 +25,6 @@ const levelNames = {
 export function getPinoConfig(rootMeta: RootLoggerMeta = {}): LoggerOptions {
   const rootMetaDefaults = getRootMetaDefaults();
   const finalRootMeta = { ...rootMetaDefaults, ...rootMeta };
-  const now = new Date();
 
   const config: LoggerOptions = {
     base: finalRootMeta,
@@ -44,7 +43,7 @@ export function getPinoConfig(rootMeta: RootLoggerMeta = {}): LoggerOptions {
       },
     },
     level: 'debug',
-    timestamp: () => `,"sseLogTime":"${now.toISOString()}"`,
+    timestamp: () => `,"sseLogTime":"${new Date().toISOString()}"`,
   };
 
   if (usePinoPretty()) {
