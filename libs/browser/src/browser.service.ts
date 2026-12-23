@@ -58,13 +58,16 @@ export class BrowserService implements OnModuleDestroy {
     let result: Promise<Result>;
     try {
       result = new Promise<Result>((resolve, reject) => {
-        setTimeout(() => {
+        const timeout = setTimeout(() => {
           reject(new Error(PROCESSING_TIMEOUT_MESSAGE));
         }, 120000);
         handler(page)
           .then(resolve)
           .catch(reject)
-          .finally(() => page.close());
+          .finally(() => {
+            clearTimeout(timeout);
+            return page.close();
+          });
       });
       return result;
     } catch (error) {
